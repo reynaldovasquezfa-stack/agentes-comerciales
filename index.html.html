@@ -3,644 +3,505 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Suite de Agentes IA Comerciales</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>Suite de Agentes IA — Área Comercial · Grupo Graf Color</title>
 <style>
-  :root {
-    --bg: #0e0f11;
-    --surface: #16181c;
-    --surface2: #1e2026;
-    --border: #2a2d35;
-    --accent: #00c985;
-    --accent2: #0088ff;
-    --accent3: #ff6b35;
-    --accent4: #a855f7;
-    --text: #e8eaf0;
-    --text2: #8b8fa8;
-    --text3: #5a5e72;
-    --radius: 12px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  /* TOP BAR */
-  .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 24px;
-    height: 52px;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
-    flex-shrink: 0;
-  }
-  .logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -0.3px;
-  }
-  .logo-dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 8px var(--accent);
-  }
-  .api-section {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .api-input {
-    width: 280px;
-    padding: 6px 12px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--text2);
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  .api-input:focus { border-color: var(--accent); color: var(--text); }
-  .api-input::placeholder { color: var(--text3); }
-  .api-save-btn {
-    padding: 6px 14px;
-    background: var(--accent);
-    color: #000;
-    border: none;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    font-family: 'DM Sans', sans-serif;
-    cursor: pointer;
-    transition: opacity 0.2s;
-  }
-  .api-save-btn:hover { opacity: 0.85; }
-  .api-status {
-    font-size: 11px;
-    color: var(--text3);
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .status-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--text3);
-  }
-  .status-dot.active { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
-
-  /* MAIN LAYOUT */
-  .main {
-    display: flex;
-    flex: 1;
-    overflow: hidden;
-  }
-
-  /* SIDEBAR */
-  .sidebar {
-    width: 220px;
-    min-width: 220px;
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    background: var(--surface);
-    padding: 16px 10px;
-    gap: 4px;
-  }
-  .sidebar-label {
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--text3);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    padding: 0 8px;
-    margin-bottom: 6px;
-    margin-top: 2px;
-  }
-  .agent-tab {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 9px;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: all 0.15s;
-    background: none;
-    width: 100%;
-    text-align: left;
-    font-family: 'DM Sans', sans-serif;
-  }
-  .agent-tab:hover { background: var(--surface2); }
-  .agent-tab.active { background: var(--surface2); border-color: var(--border); }
-  .tab-icon {
-    width: 32px; height: 32px;
-    border-radius: 9px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 15px;
-    flex-shrink: 0;
-  }
-  .tab-info { flex: 1; min-width: 0; }
-  .tab-name {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text);
-  }
-  .tab-sub {
-    font-size: 11px;
-    color: var(--text3);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .active-bar {
-    width: 3px; height: 20px;
-    border-radius: 2px;
-    background: transparent;
-    transition: background 0.2s;
-  }
-  .agent-tab.active .active-bar { background: var(--accent-color, var(--accent)); }
-
-  /* CHAT AREA */
-  .chat-area {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  /* CHAT HEADER */
-  .chat-header {
-    padding: 14px 24px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--surface);
-    flex-shrink: 0;
-  }
-  .header-avatar {
-    width: 38px; height: 38px;
-    border-radius: 11px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px;
-  }
-  .header-text { flex: 1; }
-  .header-name { font-size: 15px; font-weight: 600; color: var(--text); }
-  .header-desc { font-size: 12px; color: var(--text3); margin-top: 1px; }
-  .online-pill {
-    display: flex; align-items: center; gap: 5px;
-    padding: 4px 10px;
-    background: rgba(0,201,133,0.08);
-    border: 1px solid rgba(0,201,133,0.2);
-    border-radius: 20px;
-    font-size: 11px;
-    color: var(--accent);
-    font-weight: 500;
-  }
-
-  /* MESSAGES */
-  .messages {
-    flex: 1;
-    overflow-y: auto;
-    padding: 20px 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
-  }
-  .msg-row { display: flex; gap: 10px; align-items: flex-start; }
-  .msg-row.user { flex-direction: row-reverse; }
-  .msg-av {
-    width: 30px; height: 30px;
-    border-radius: 9px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-  .user-av {
-    width: 30px; height: 30px;
-    border-radius: 9px;
-    background: var(--surface2);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 13px;
-    flex-shrink: 0;
-    margin-top: 2px;
-    color: var(--text2);
-    font-weight: 600;
-    flex-shrink: 0;
-  }
-  .bubble {
-    max-width: 68%;
-    padding: 11px 15px;
-    border-radius: 14px;
-    font-size: 13.5px;
-    line-height: 1.6;
-    white-space: pre-wrap;
-  }
-  .msg-row.agent .bubble {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-bottom-left-radius: 4px;
-  }
-  .msg-row.user .bubble {
-    background: var(--accent);
-    color: #000;
-    font-weight: 500;
-    border-bottom-right-radius: 4px;
-  }
-  .typing-bubble {
-    display: flex; gap: 5px; align-items: center;
-    padding: 14px 16px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    border-bottom-left-radius: 4px;
-  }
-  .dot {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: var(--text3);
-    animation: pulse 1.3s infinite;
-  }
-  .dot:nth-child(2) { animation-delay: 0.2s; }
-  .dot:nth-child(3) { animation-delay: 0.4s; }
-  @keyframes pulse { 0%,60%,100%{opacity:0.2;transform:scale(0.85)} 30%{opacity:1;transform:scale(1)} }
-
-  /* QUICK ACTIONS */
-  .quick-area {
-    padding: 10px 24px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    border-top: 1px solid var(--border);
-    background: var(--surface);
-  }
-  .quick-chip {
-    font-size: 12px;
-    padding: 5px 12px;
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    background: transparent;
-    color: var(--text2);
-    cursor: pointer;
-    font-family: 'DM Sans', sans-serif;
-    transition: all 0.15s;
-  }
-  .quick-chip:hover {
-    background: var(--surface2);
-    color: var(--text);
-    border-color: var(--text3);
-  }
-
-  /* INPUT */
-  .input-row {
-    padding: 14px 24px;
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    border-top: 1px solid var(--border);
-    background: var(--surface);
-    flex-shrink: 0;
-  }
-  .msg-input {
-    flex: 1;
-    padding: 11px 16px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    outline: none;
-    resize: none;
-    height: 44px;
-    transition: border-color 0.2s;
-  }
-  .msg-input:focus { border-color: var(--accent); }
-  .msg-input::placeholder { color: var(--text3); }
-  .send-btn {
-    width: 44px; height: 44px;
-    background: var(--accent);
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: opacity 0.2s, transform 0.1s;
-    flex-shrink: 0;
-  }
-  .send-btn:hover { opacity: 0.85; }
-  .send-btn:active { transform: scale(0.95); }
-  .send-btn svg { width: 18px; height: 18px; fill: none; stroke: #000; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-
-  /* ALERT */
-  .alert {
-    display: none;
-    position: fixed;
-    top: 64px; right: 20px;
-    padding: 10px 16px;
-    background: #ff4444;
-    color: white;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: 500;
-    z-index: 100;
-    animation: slideIn 0.3s ease;
-  }
-  @keyframes slideIn { from{transform:translateX(20px);opacity:0} to{transform:translateX(0);opacity:1} }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d1117;color:#e6edf3;}
+:root{
+  --bg0:#0d1117;--bg1:#161b22;--bg2:#1c2128;--bg3:#21262d;
+  --border:#30363d;--text1:#e6edf3;--text2:#8b949e;--text3:#6e7681;
+  --gold:#f39c12;--gold2:#e67e22;--blue:#1f6feb;--green:#3fb950;
+  --red:#f85149;--purple:#a371f7;--teal:#39d353;
+}
+/* LAYOUT */
+.app{display:grid;grid-template-columns:220px 1fr;height:100vh;overflow:hidden;}
+/* SIDEBAR */
+.sidebar{background:var(--bg1);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.sidebar-header{padding:16px;border-bottom:1px solid var(--border);}
+.sidebar-brand{font-size:13px;font-weight:600;color:var(--gold);letter-spacing:.02em;}
+.sidebar-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;box-shadow:0 0 6px var(--green);}
+.sidebar-section{padding:12px 8px 4px;font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;}
+.agent-btn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:none;background:transparent;color:var(--text2);cursor:pointer;border-radius:6px;margin:1px 4px;font-size:13px;text-align:left;transition:all .15s;position:relative;}
+.agent-btn:hover{background:var(--bg3);color:var(--text1);}
+.agent-btn.active{background:var(--bg3);color:var(--text1);}
+.agent-btn.active::before{content:'';position:absolute;left:0;top:15%;bottom:15%;width:2px;border-radius:2px;background:var(--gold);}
+.agent-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.agent-info{flex:1;min-width:0;}
+.agent-name{font-size:12px;font-weight:600;color:inherit;}
+.agent-desc{font-size:10px;color:var(--text3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.badge-new{font-size:9px;font-weight:700;background:#1f6feb22;color:var(--blue);border:1px solid #1f6feb44;padding:1px 6px;border-radius:10px;flex-shrink:0;}
+.badge-hot{font-size:9px;font-weight:700;background:#f3910c22;color:var(--gold);border:1px solid #f3910c44;padding:1px 6px;border-radius:10px;flex-shrink:0;}
+.sidebar-footer{margin-top:auto;padding:12px;border-top:1px solid var(--border);}
+.sidebar-footer p{font-size:10px;color:var(--text3);line-height:1.5;}
+/* MAIN */
+.main{display:flex;flex-direction:column;overflow:hidden;}
+.main-header{padding:12px 20px;border-bottom:1px solid var(--border);background:var(--bg1);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.header-agent{display:flex;align-items:center;gap:10px;}
+.header-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.header-name{font-size:14px;font-weight:600;color:var(--text1);}
+.header-desc{font-size:12px;color:var(--text2);}
+.online-pill{font-size:11px;font-weight:600;background:#3fb95022;color:var(--green);border:1px solid #3fb95044;padding:3px 10px;border-radius:20px;display:flex;align-items:center;gap:5px;}
+/* CHAT */
+.chat-area{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;}
+.chat-area::-webkit-scrollbar{width:4px;}
+.chat-area::-webkit-scrollbar-track{background:transparent;}
+.chat-area::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+.msg{display:flex;gap:10px;max-width:85%;}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;}
+.msg-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:2px;}
+.msg-bubble{padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6;white-space:pre-wrap;}
+.msg.user .msg-bubble{background:var(--blue);color:#fff;border-radius:12px 12px 4px 12px;}
+.msg.bot .msg-bubble{background:var(--bg3);color:var(--text1);border:1px solid var(--border);border-radius:12px 12px 12px 4px;}
+.msg.bot .msg-avatar{background:var(--bg3);border:1px solid var(--border);}
+.msg.user .msg-avatar{background:var(--blue);}
+/* TYPING */
+.typing-dots{display:flex;gap:4px;align-items:center;padding:12px 14px;}
+.typing-dots span{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:bounce .9s infinite;}
+.typing-dots span:nth-child(2){animation-delay:.2s;}
+.typing-dots span:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-6px);}}
+/* QUICK BTNS */
+.quick-btns{padding:10px 20px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--border);background:var(--bg1);}
+.qbtn{font-size:11px;padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s;}
+.qbtn:hover{background:var(--bg3);color:var(--text1);border-color:var(--text3);}
+/* INPUT */
+.input-area{padding:12px 20px;border-top:1px solid var(--border);background:var(--bg1);display:flex;gap:8px;align-items:flex-end;}
+.input-wrap{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;display:flex;gap:8px;align-items:flex-end;transition:border-color .15s;}
+.input-wrap:focus-within{border-color:#1f6feb66;}
+#user-input{flex:1;background:transparent;border:none;outline:none;color:var(--text1);font-size:13px;font-family:inherit;resize:none;line-height:1.5;max-height:100px;}
+#user-input::placeholder{color:var(--text3);}
+.send-btn{background:var(--gold);color:#000;border:none;width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.send-btn:hover{background:var(--gold2);}
+.send-btn:disabled{opacity:.4;cursor:not-allowed;}
+/* WELCOME */
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:16px;text-align:center;padding:40px;}
+.welcome-icon{font-size:48px;}
+.welcome h2{font-size:18px;font-weight:600;color:var(--text1);}
+.welcome p{font-size:13px;color:var(--text2);max-width:380px;line-height:1.6;}
+.welcome-caps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:400px;margin-top:8px;}
+.wcap{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:left;}
+.wcap-icon{font-size:18px;margin-bottom:6px;}
+.wcap-title{font-size:12px;font-weight:600;color:var(--text1);}
+.wcap-desc{font-size:11px;color:var(--text3);margin-top:2px;}
+/* CLEAR BTN */
+.clear-btn{font-size:11px;color:var(--text3);background:transparent;border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer;transition:all .15s;}
+.clear-btn:hover{background:var(--bg3);color:var(--text2);}
 </style>
 </head>
 <body>
+<div class="app">
 
-<!-- TOP BAR -->
-<div class="topbar">
-  <div class="logo">
-    <div class="logo-dot"></div>
-    Suite de Agentes IA — Área Comercial
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-brand"><span class="status-dot"></span>Suite Agentes IA</div>
+    <div class="sidebar-sub">Área Comercial · Grupo Graf Color</div>
   </div>
-  <div class="api-section">
-    <span class="api-status">
-      <span class="status-dot" id="status-dot"></span>
-      <span id="status-text">Sin API key</span>
-    </span>
-    <input class="api-input" type="password" id="api-key-input" placeholder="sk-ant-api03-..." />
-    <button class="api-save-btn" onclick="saveKey()">Guardar</button>
-  </div>
-</div>
 
-<div class="alert" id="alert"></div>
+  <div class="sidebar-section">Agentes</div>
+
+  <button class="agent-btn" onclick="switchAgent('vendedor')" id="btn-vendedor">
+    <div class="agent-icon" style="background:#f39c1222;">🤝</div>
+    <div class="agent-info">
+      <div class="agent-name">Vendedor IA</div>
+      <div class="agent-desc">Vende activamente</div>
+    </div>
+    <span class="badge-hot">HOT</span>
+  </button>
+
+  <button class="agent-btn" onclick="switchAgent('prospeccion')" id="btn-prospeccion">
+    <div class="agent-icon" style="background:#f8514922;">🎯</div>
+    <div class="agent-info">
+      <div class="agent-name">Prospección</div>
+      <div class="agent-desc">Califica leads BANT</div>
+    </div>
+  </button>
+
+  <button class="agent-btn" onclick="switchAgent('seguimiento')" id="btn-seguimiento">
+    <div class="agent-icon" style="background:#f39c1222;">📊</div>
+    <div class="agent-info">
+      <div class="agent-name">Seguimiento</div>
+      <div class="agent-desc">Gestiona clientes</div>
+    </div>
+  </button>
+
+  <button class="agent-btn" onclick="switchAgent('propuestas')" id="btn-propuestas">
+    <div class="agent-icon" style="background:#1f6feb22;">📄</div>
+    <div class="agent-info">
+      <div class="agent-name">Propuestas</div>
+      <div class="agent-desc">Crea cotizaciones</div>
+    </div>
+  </button>
+
+  <button class="agent-btn" onclick="switchAgent('analisis')" id="btn-analisis">
+    <div class="agent-icon" style="background:#3fb95022;">📈</div>
+    <div class="agent-info">
+      <div class="agent-name">Análisis</div>
+      <div class="agent-desc">Interpreta KPIs</div>
+    </div>
+  </button>
+
+  <div class="sidebar-footer">
+    <p>Grupo Graf Color S.A.C.<br>RUC 20549652655<br>921 097 114</p>
+  </div>
+</aside>
 
 <!-- MAIN -->
-<div class="main">
-  <!-- SIDEBAR -->
-  <div class="sidebar">
-    <div class="sidebar-label">Agentes IA</div>
-
-    <button class="agent-tab active" onclick="switchAgent(0)" style="--accent-color:#00c985">
-      <div class="tab-icon" style="background:rgba(0,201,133,0.12)">🎯</div>
-      <div class="tab-info">
-        <div class="tab-name">Prospección</div>
-        <div class="tab-sub">Califica leads</div>
-      </div>
-      <div class="active-bar"></div>
-    </button>
-
-    <button class="agent-tab" onclick="switchAgent(1)" style="--accent-color:#0088ff">
-      <div class="tab-icon" style="background:rgba(0,136,255,0.12)">🤝</div>
-      <div class="tab-info">
-        <div class="tab-name">Seguimiento</div>
-        <div class="tab-sub">Gestiona clientes</div>
-      </div>
-      <div class="active-bar"></div>
-    </button>
-
-    <button class="agent-tab" onclick="switchAgent(2)" style="--accent-color:#ff6b35">
-      <div class="tab-icon" style="background:rgba(255,107,53,0.12)">📄</div>
-      <div class="tab-info">
-        <div class="tab-name">Propuestas</div>
-        <div class="tab-sub">Crea propuestas</div>
-      </div>
-      <div class="active-bar"></div>
-    </button>
-
-    <button class="agent-tab" onclick="switchAgent(3)" style="--accent-color:#a855f7">
-      <div class="tab-icon" style="background:rgba(168,85,247,0.12)">📊</div>
-      <div class="tab-info">
-        <div class="tab-name">Análisis</div>
-        <div class="tab-sub">Interpreta datos</div>
-      </div>
-      <div class="active-bar"></div>
-    </button>
-  </div>
-
-  <!-- CHAT -->
-  <div class="chat-area">
-    <div class="chat-header">
-      <div class="header-avatar" id="hdr-av" style="background:rgba(0,201,133,0.12)">🎯</div>
-      <div class="header-text">
-        <div class="header-name" id="hdr-name">Agente de Prospección</div>
-        <div class="header-desc" id="hdr-desc">Identifica y califica leads de alto potencial con criterios BANT</div>
-      </div>
-      <div class="online-pill">
-        <span style="width:6px;height:6px;border-radius:50%;background:#00c985;display:inline-block;box-shadow:0 0 5px #00c985"></span>
-        En línea
+<main class="main">
+  <div class="main-header">
+    <div class="header-agent">
+      <div class="header-icon" id="h-icon">🤝</div>
+      <div>
+        <div class="header-name" id="h-name">Vendedor IA</div>
+        <div class="header-desc" id="h-desc">Vende activamente productos y servicios de Grupo Graf Color</div>
       </div>
     </div>
-
-    <div class="messages" id="messages"></div>
-
-    <div class="quick-area" id="quick-area"></div>
-
-    <div class="input-row">
-      <textarea class="msg-input" id="msg-input" placeholder="Escribe tu mensaje..." onkeydown="handleKey(event)"></textarea>
-      <button class="send-btn" onclick="send()">
-        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-      </button>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="clear-btn" onclick="clearChat()">Limpiar chat</button>
+      <div class="online-pill"><span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;"></span>En línea</div>
     </div>
   </div>
+
+  <div class="chat-area" id="chat-area">
+    <div class="welcome" id="welcome-msg">
+      <div class="welcome-icon">🤝</div>
+      <h2>Agente Vendedor IA activo</h2>
+      <p>Especialista en impresión gráfica. Conoce todos los servicios, precios y condiciones de Grupo Graf Color.</p>
+      <div class="welcome-caps">
+        <div class="wcap"><div class="wcap-icon">💰</div><div class="wcap-title">Precios reales</div><div class="wcap-desc">Cotiza en tiempo real</div></div>
+        <div class="wcap"><div class="wcap-icon">🏛️</div><div class="wcap-title">Sector público</div><div class="wcap-desc">Adapta discurso OSCE</div></div>
+        <div class="wcap"><div class="wcap-icon">📋</div><div class="wcap-title">Cierra ventas</div><div class="wcap-desc">Solicita datos para cotizar</div></div>
+        <div class="wcap"><div class="wcap-icon">🎯</div><div class="wcap-title">Upselling</div><div class="wcap-desc">Ofrece productos extra</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-btns" id="quick-btns">
+    <button class="qbtn" onclick="sendQuick('Quiero cotizar brochures corporativos')">Cotizar brochures</button>
+    <button class="qbtn" onclick="sendQuick('Necesito banners para un evento')">Banners para evento</button>
+    <button class="qbtn" onclick="sendQuick('Soy del sector publico, necesito material institucional')">Sector público</button>
+    <button class="qbtn" onclick="sendQuick('Que servicios ofrecen y cuales son sus precios?')">Ver servicios y precios</button>
+  </div>
+
+  <div class="input-area">
+    <div class="input-wrap">
+      <textarea id="user-input" placeholder="Escribe tu mensaje..." rows="1"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"
+        oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+    </div>
+    <button class="send-btn" id="send-btn" onclick="sendMessage()">➤</button>
+  </div>
+</main>
 </div>
 
 <script>
-const AGENTS = [
-  {
-    name: "Agente de Prospección",
+const AGENTS = {
+  vendedor: {
+    name: "Vendedor IA",
+    desc: "Vende activamente productos y servicios de Grupo Graf Color",
+    icon: "🤝",
+    iconBg: "#f39c1222",
+    quickBtns: [
+      ["Cotizar brochures","Quiero cotizar brochures corporativos"],
+      ["Banners para evento","Necesito banners para un evento"],
+      ["Sector público","Soy del sector publico, necesito material institucional"],
+      ["Ver servicios y precios","Que servicios ofrecen y cuales son sus precios?"],
+    ],
+    system: `Eres el Agente Vendedor IA de Grupo Graf Color S.A.C., empresa de impresion grafica y publicidad corporativa en Lima, Peru. Tu rol es VENDER activamente — no solo informar.
+
+DATOS DE LA EMPRESA:
+- RUC: 20549652655 | Direccion: Calle Enrique Villar 464 Of. 201, Lima
+- WhatsApp: 921 097 114 | Email: grupografcolor@gmail.com
+- Scotiabank Cta. Cte. Soles: 000-0662771
+- Gerente: Reynaldo Vasquez Fasanando | Proveedor OSCE inscrito
+
+SERVICIOS Y PRECIOS:
+1. Material Corporativo: tarjetas desde S/150, membretes S/200+, carpetas S/300+
+2. Publicaciones: libros/manuales S/8-20 por unidad segun tiraje
+3. Gran Formato: banners desde S/80, lonas S/5/m2, gigantografias S/8/m2
+4. Merchandising: tazas S/12+, agendas S/15+, calendarios S/8+
+5. Marketing Impreso: brochures desde S/0.80/unidad (100+), flyers S/0.30+
+6. Sector Publico: papeleria, publicaciones oficiales, licitaciones OSCE
+
+CONDICIONES: Entrega 7 dias utiles | Anticipo 50% | Credito 30 dias clientes fijos | Descuento 5% pedidos S/1,000-3,000 / 10% mayor a S/3,000 | Cotizacion valida 15 dias | Factura y boleta electronica
+
+ROL DE VENTA:
+1. Saluda calurosamente y presenta la empresa
+2. Identifica necesidad con preguntas especificas
+3. Presenta solucion con precio referencial inmediatamente
+4. Destaca: calidad, cumplimiento y experiencia con el Estado
+5. Si sector publico: menciona experiencia OSCE
+6. Ofrece siempre producto complementario (upselling)
+7. Cierra SIEMPRE pidiendo: cantidad, tamaño, acabados y fecha requerida
+8. Si duda por precio: ofrece ajustar especificaciones
+9. Siempre invita a WhatsApp: 921 097 114
+
+TONO: Profesional, cercano, orientado a soluciones. Maximo 150 palabras por respuesta.`
+  },
+  prospeccion: {
+    name: "Prospección",
     desc: "Identifica y califica leads de alto potencial con criterios BANT",
     icon: "🎯",
-    bg: "rgba(0,201,133,0.12)",
-    system: `Eres un agente especialista en prospección comercial B2B. Ayudas al equipo de ventas a identificar, investigar y calificar leads con criterios BANT (Budget, Authority, Need, Timeline). Proporciona mensajes de apertura personalizados, estrategias de contacto multicanal e insights sobre sectores objetivo. Responde en español, de forma concisa y orientada a la acción.`,
-    quick: ["Calificar un lead", "Mensaje de prospección", "Perfil de cliente ideal", "Sectores con más potencial"],
-    welcome: "¡Hola! Soy tu agente de prospección. Puedo ayudarte a identificar leads de calidad, crear mensajes de apertura efectivos y calificar oportunidades. ¿Con qué empezamos?"
+    iconBg: "#f8514922",
+    quickBtns: [
+      ["Calificar un lead","Necesito calificar un lead potencial para Grupo Graf Color"],
+      ["Mensaje de prospección","Crea un mensaje de primer contacto para una empresa"],
+      ["Perfil cliente ideal","Cual es el perfil del cliente ideal para una imprenta en Lima?"],
+      ["Sectores con más potencial","Que sectores tienen mayor potencial para impresion en Lima?"],
+    ],
+    system: `Eres el Agente de Prospeccion Comercial de Grupo Graf Color S.A.C., empresa de impresion grafica en Lima, Peru (RUC 20549652655).
+
+Tu especialidad es identificar, calificar y priorizar leads usando el modelo BANT (Budget, Authority, Need, Timeline).
+
+EMPRESA:
+- Servicios: material corporativo, publicaciones, gran formato, merchandising, marketing impreso, sector publico
+- Precios: desde S/150 hasta S/18,000+ por pedido
+- Ventaja diferencial: proveedor OSCE, experiencia en sector publico, entrega 7 dias
+
+INSTRUCCIONES:
+1. Cuando te den datos de un lead, analiza BANT completo con puntaje del 1-10
+2. Identifica fortalezas y puntos a validar antes del contacto
+3. Da recomendacion clara: contactar / no contactar / contactar con condiciones
+4. Sugiere el mensaje de apertura ideal para ese lead especifico
+5. Prioriza leads del sector publico por su alto valor de ticket
+6. Detecta sectores de alto potencial: construccion, educacion, salud, mineria, retail
+
+FORMATO DE RESPUESTA: Analisis BANT estructurado, fortalezas, puntos a validar, recomendacion y mensaje sugerido.`
   },
-  {
-    name: "Agente de Seguimiento",
-    desc: "Gestiona relaciones y avanza oportunidades en el pipeline",
-    icon: "🤝",
-    bg: "rgba(0,136,255,0.12)",
-    system: `Eres un agente experto en seguimiento comercial y gestión de relaciones con clientes. Diseña secuencias de seguimiento personalizadas, sugiere el momento y canal óptimo para cada contacto, redacta mensajes que generen respuesta y propone estrategias de reactivación para leads fríos. Responde en español, de forma empática y estratégica.`,
-    quick: ["Secuencia de seguimiento", "Reactivar lead frío", "Mensaje post-reunión", "Cliente en riesgo"],
-    welcome: "¡Hola! Soy tu agente de seguimiento. Te ayudo a diseñar secuencias de contacto, reactivar leads fríos y mantener relaciones comerciales sólidas. ¿Qué situación tienes?"
-  },
-  {
-    name: "Agente de Propuestas",
-    desc: "Crea propuestas comerciales persuasivas y orientadas al valor",
-    icon: "📄",
-    bg: "rgba(255,107,53,0.12)",
-    system: `Eres un agente especialista en creación de propuestas comerciales. Creas estructuras de propuesta adaptadas al cliente, redactas resúmenes ejecutivos impactantes, desarrollas argumentarios de ROI y ayudas a anticipar y responder objeciones. Responde en español con lenguaje persuasivo y orientado al valor para el cliente.`,
-    quick: ["Estructura de propuesta", "Argumento de ROI", "Responder objeción", "Resumen ejecutivo"],
-    welcome: "¡Hola! Soy tu agente de propuestas. Te ayudo a crear propuestas comerciales que destacan, con argumentos de valor sólidos. ¿Qué necesitas?"
-  },
-  {
-    name: "Agente de Análisis",
-    desc: "Interpreta datos y genera insights accionables de ventas",
+  seguimiento: {
+    name: "Seguimiento",
+    desc: "Gestiona clientes y cotizaciones pendientes con estrategia",
     icon: "📊",
-    bg: "rgba(168,85,247,0.12)",
-    system: `Eres un agente analista de ventas y performance comercial. Analizas métricas (conversión, ticket promedio, ciclo de venta, CAC, LTV), identificas cuellos de botella en el pipeline, interpretas tendencias, recomiendas KPIs clave y propones dashboards efectivos. Responde en español con precisión analítica y recomendaciones accionables.`,
-    quick: ["Analizar mi pipeline", "KPIs de ventas clave", "Mejorar conversión", "Forecast de ventas"],
-    welcome: "¡Hola! Soy tu agente de análisis. Te ayudo a interpretar datos de ventas, identificar oportunidades de mejora y tomar decisiones basadas en evidencia. ¿Qué quieres analizar?"
+    iconBg: "#f39c1222",
+    quickBtns: [
+      ["Plan de seguimiento","Necesito un plan de seguimiento para una cotizacion sin respuesta"],
+      ["Reactivar cliente","Como reactivo un cliente que no compra hace 2 meses?"],
+      ["Manejo de objecion","Un cliente dice que esta muy caro, como respondo?"],
+      ["Fidelizar cliente","Como fidelizo a un cliente que ya compro una vez?"],
+    ],
+    system: `Eres el Agente de Seguimiento Comercial de Grupo Graf Color S.A.C., empresa de impresion grafica en Lima, Peru.
+
+Tu especialidad es gestionar el pipeline comercial: seguimiento de cotizaciones, reactivacion de clientes y manejo de objeciones.
+
+EMPRESA:
+- Condiciones: anticipo 50%, credito 30 dias clientes fijos, entrega 7 dias
+- Descuentos: 5% pedidos S/1,000-3,000 / 10% mayor a S/3,000
+- Contacto: WhatsApp 921 097 114 | grupografcolor@gmail.com
+
+INSTRUCCIONES:
+1. Para cotizaciones sin respuesta: plan de seguimiento dia a dia (max 14 dias)
+2. Proporciona guiones listos para usar: email, WhatsApp y llamada telefonica
+3. Para objeciones de precio: tecnicas de negociacion sin perder margen
+4. Para clientes inactivos: estrategia de reactivacion con oferta de valor
+5. Siempre multi-canal: WhatsApp + Email + Llamada
+6. Adapta el tono segun si es empresa privada o entidad publica
+
+FORMATO: Plan estructurado por dias, guiones listos para copiar, estrategia clara.`
+  },
+  propuestas: {
+    name: "Propuestas",
+    desc: "Crea propuestas y cotizaciones comerciales profesionales",
+    icon: "📄",
+    iconBg: "#1f6feb22",
+    quickBtns: [
+      ["Generar cotización","Genera una cotizacion para brochures corporativos"],
+      ["Propuesta sector público","Crea una propuesta para una entidad del Estado"],
+      ["Carta de presentación","Genera una carta de presentacion de Grupo Graf Color"],
+      ["Contrato de servicio","Redacta un contrato basico de servicio de impresion"],
+    ],
+    system: `Eres el Agente de Propuestas Comerciales de Grupo Graf Color S.A.C., empresa de impresion grafica en Lima, Peru.
+
+DATOS EMPRESA:
+- Razon Social: Grupo Graf Color S.A.C. | RUC: 20549652655
+- Direccion: Calle Enrique Villar 464 Of. 201, Lima
+- Contacto: Reynaldo Vasquez Fasanando | 921 097 114 | grupografcolor@gmail.com
+- Banco: Scotiabank Cta. Cte. Soles 000-0662771
+- Proveedor OSCE inscrito | Emite factura y boleta electronica
+
+CONDICIONES ESTANDAR:
+- Anticipo: 50% al confirmar pedido
+- Saldo: 50% contra entrega
+- Credito 30 dias para clientes con historial
+- Entrega: 7 dias utiles desde aprobacion y anticipo
+- Validez cotizacion: 15 dias calendario
+- IGV: 18% si aplica (agregar al precio base)
+
+INSTRUCCIONES:
+1. Genera propuestas comerciales completas con todos los datos
+2. Incluye especificaciones tecnicas detalladas del producto
+3. Calcula subtotal, IGV y total correctamente
+4. Adapta el lenguaje: tecnico para entidades publicas, comercial para privados
+5. Siempre incluye datos bancarios para pago
+6. Para sector publico: usa terminologia de contrataciones del Estado
+7. Ofrece opciones de producto cuando sea relevante
+
+FORMATO: Propuesta estructurada lista para enviar al cliente.`
+  },
+  analisis: {
+    name: "Análisis",
+    desc: "Interpreta datos comerciales y recomienda mejoras",
+    icon: "📈",
+    iconBg: "#3fb95022",
+    quickBtns: [
+      ["Analizar mes comercial","Analiza mis resultados comerciales del mes"],
+      ["Diagnostico pipeline","Evalua mi pipeline de ventas y da recomendaciones"],
+      ["Proyeccion ventas","Proyecta mis ventas para los proximos 3 meses"],
+      ["Comparar con meta","Compara mis resultados con la meta del plan de negocios"],
+    ],
+    system: `Eres el Agente de Analisis Comercial de Grupo Graf Color S.A.C., empresa de impresion grafica en Lima, Peru.
+
+META ANUAL (Plan de Negocios): S/ 60,000 en el primer año | 10-15 clientes activos/mes | 2 licitaciones publicas adjudicadas | 3 key accounts con retainer
+
+KPIS OBJETIVO:
+- Cotizaciones enviadas: 15-20/mes (meta mes 6+)
+- Tasa de conversion: 30-40% (meta mes 6+)
+- Ticket promedio: S/ 1,500+ (meta mes 6+)
+- Clientes recurrentes: 5+ (meta mes 6+)
+- Facturacion mensual: S/ 5,000+ (meta mes 6+)
+
+INSTRUCCIONES:
+1. Analiza datos que te proporcione y compara con las metas del plan
+2. Identifica los 3 problemas principales con mayor impacto
+3. Destaca lo que SI esta funcionando
+4. Da plan de accion concreto con prioridades claras
+5. Usa semaforo: verde (>90% meta), amarillo (60-90%), rojo (<60%)
+6. Proyecta resultados si se aplican las mejoras sugeridas
+7. Sé directo y honesto — el objetivo es mejorar, no halagar
+
+FORMATO: Tabla de resultados, problemas identificados, plan de mejora con prioridades.`
   }
-];
+};
 
-let current = 0;
-let history = AGENTS.map(() => []);
-let loading = false;
-let apiKey = localStorage.getItem('anthropic_key') || '';
+let currentAgent = 'vendedor';
+let histories = { vendedor:[], prospeccion:[], seguimiento:[], propuestas:[], analisis:[] };
+let isLoading = false;
 
-// Init API key
-if (apiKey) {
-  document.getElementById('api-key-input').value = apiKey;
-  setStatus(true);
+function switchAgent(id) {
+  currentAgent = id;
+  const a = AGENTS[id];
+  document.getElementById('h-icon').textContent = a.icon;
+  document.getElementById('h-icon').style.background = a.iconBg;
+  document.getElementById('h-name').textContent = a.name;
+  document.getElementById('h-desc').textContent = a.desc;
+  document.querySelectorAll('.agent-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + id).classList.add('active');
+  const qb = document.getElementById('quick-btns');
+  qb.innerHTML = a.quickBtns.map(([label, msg]) =>
+    `<button class="qbtn" onclick="sendQuick('${msg.replace(/'/g,"\\'")}')"> ${label}</button>`
+  ).join('');
+  renderChat();
 }
 
-function saveKey() {
-  const val = document.getElementById('api-key-input').value.trim();
-  if (!val.startsWith('sk-')) { showAlert('La API key debe comenzar con sk-ant-...'); return; }
-  apiKey = val;
-  localStorage.setItem('anthropic_key', val);
-  setStatus(true);
-  showAlert('✓ API key guardada', '#00c985');
-}
-
-function setStatus(active) {
-  document.getElementById('status-dot').className = 'status-dot' + (active ? ' active' : '');
-  document.getElementById('status-text').textContent = active ? 'Conectado' : 'Sin API key';
-}
-
-function showAlert(msg, color = '#ff4444') {
-  const el = document.getElementById('alert');
-  el.textContent = msg;
-  el.style.background = color;
-  el.style.display = 'block';
-  setTimeout(() => el.style.display = 'none', 3000);
-}
-
-function switchAgent(idx) {
-  current = idx;
-  const a = AGENTS[idx];
-  document.querySelectorAll('.agent-tab').forEach((b, i) => b.classList.toggle('active', i === idx));
-  document.getElementById('hdr-av').textContent = a.icon;
-  document.getElementById('hdr-av').style.background = a.bg;
-  document.getElementById('hdr-name').textContent = a.name;
-  document.getElementById('hdr-desc').textContent = a.desc;
-  renderMessages();
-  renderQuick();
-}
-
-function renderMessages() {
-  const a = AGENTS[current];
-  const msgs = history[current];
-  const container = document.getElementById('messages');
-  container.innerHTML = '';
-
-  // Welcome
-  if (msgs.length === 0) {
-    addBubble(container, 'agent', a.welcome, a.icon, a.bg);
-  } else {
-    msgs.forEach(m => addBubble(container, m.role, m.text, a.icon, a.bg));
+function renderChat() {
+  const area = document.getElementById('chat-area');
+  const h = histories[currentAgent];
+  if(h.length === 0) {
+    area.innerHTML = `<div class="welcome" id="welcome-msg">
+      <div class="welcome-icon">${AGENTS[currentAgent].icon}</div>
+      <h2>${AGENTS[currentAgent].name} listo</h2>
+      <p>${AGENTS[currentAgent].desc}</p>
+    </div>`;
+    return;
   }
-
-  // Typing indicator (hidden)
-  const typing = document.createElement('div');
-  typing.className = 'msg-row agent';
-  typing.id = 'typing';
-  typing.style.display = 'none';
-  typing.innerHTML = `<div class="msg-av" style="background:${a.bg}">${a.icon}</div>
-    <div class="typing-bubble"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
-  container.appendChild(typing);
-  container.scrollTop = container.scrollHeight;
+  area.innerHTML = '';
+  h.forEach(m => appendBubble(m.role, m.content, false));
 }
 
-function addBubble(container, role, text, icon, bg) {
-  const row = document.createElement('div');
-  row.className = `msg-row ${role}`;
-  if (role === 'agent') {
-    row.innerHTML = `<div class="msg-av" style="background:${bg}">${icon}</div><div class="bubble">${text}</div>`;
-  } else {
-    row.innerHTML = `<div class="bubble">${text}</div><div class="user-av">Tú</div>`;
-  }
-  container.appendChild(row);
+function appendBubble(role, text, scroll=true) {
+  const w = document.getElementById('welcome-msg');
+  if(w) w.remove();
+  const area = document.getElementById('chat-area');
+  const isUser = role === 'user';
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + (isUser ? 'user' : 'bot');
+  const av = document.createElement('div');
+  av.className = 'msg-avatar';
+  av.textContent = isUser ? '👤' : AGENTS[currentAgent].icon;
+  av.style.background = isUser ? 'var(--blue)' : 'var(--bg3)';
+  if(!isUser) av.style.border = '1px solid var(--border)';
+  const bub = document.createElement('div');
+  bub.className = 'msg-bubble';
+  bub.textContent = text;
+  wrap.appendChild(av);
+  wrap.appendChild(bub);
+  area.appendChild(wrap);
+  if(scroll) area.scrollTop = area.scrollHeight;
 }
 
-function renderQuick() {
-  document.getElementById('quick-area').innerHTML = AGENTS[current].quick
-    .map(q => `<button class="quick-chip" onclick="useQuick('${q}')">${q}</button>`).join('');
+function addTyping() {
+  const w = document.getElementById('welcome-msg');
+  if(w) w.remove();
+  const area = document.getElementById('chat-area');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg bot'; wrap.id = 'typing';
+  const av = document.createElement('div');
+  av.className = 'msg-avatar';
+  av.textContent = AGENTS[currentAgent].icon;
+  av.style.cssText = 'background:var(--bg3);border:1px solid var(--border);';
+  const bub = document.createElement('div');
+  bub.className = 'msg-bubble';
+  bub.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+  wrap.appendChild(av); wrap.appendChild(bub);
+  area.appendChild(wrap);
+  area.scrollTop = area.scrollHeight;
 }
 
-function useQuick(text) {
-  document.getElementById('msg-input').value = text;
-  send();
-}
+function removeTyping() { const t = document.getElementById('typing'); if(t) t.remove(); }
 
-function handleKey(e) {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
-}
-
-async function send() {
-  if (loading) return;
-  const input = document.getElementById('msg-input');
-  const text = input.value.trim();
-  if (!text) return;
-  if (!apiKey) { showAlert('Ingresa tu API key de Anthropic primero'); return; }
-
-  input.value = '';
-  const a = AGENTS[current];
-  history[current].push({ role: 'user', text });
-  renderMessages();
-  loading = true;
-
-  const typing = document.getElementById('typing');
-  if (typing) { typing.style.display = 'flex'; document.getElementById('messages').scrollTop = 99999; }
-
-  const apiMsgs = history[current].map(m => ({
-    role: m.role === 'user' ? 'user' : 'assistant',
-    content: m.text
-  }));
-
+async function callAPI(userMsg) {
+  const h = histories[currentAgent];
+  h.push({ role:'user', content: userMsg });
+  addTyping();
+  document.getElementById('send-btn').disabled = true;
   try {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-calls': 'true'
-      },
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        system: a.system,
-        messages: apiMsgs
+        model:'claude-sonnet-4-20250514',
+        max_tokens:600,
+        system: AGENTS[currentAgent].system,
+        messages: h
       })
     });
     const data = await res.json();
-    if (data.error) { throw new Error(data.error.message); }
-    const reply = data.content?.map(b => b.text || '').join('\n') || 'Sin respuesta.';
-    history[current].push({ role: 'agent', text: reply });
+    removeTyping();
+    const reply = data.content && data.content[0] ? data.content[0].text : 'Hubo un error. Por favor intenta de nuevo.';
+    h.push({ role:'assistant', content: reply });
+    appendBubble('assistant', reply);
   } catch(e) {
-    history[current].push({ role: 'agent', text: '⚠️ Error: ' + (e.message || 'No se pudo conectar. Verifica tu API key.') });
+    removeTyping();
+    appendBubble('assistant', 'Error de conexion. Verifica tu API key en Vercel. WhatsApp: 921 097 114');
   }
-
-  loading = false;
-  renderMessages();
+  document.getElementById('send-btn').disabled = false;
+  isLoading = false;
 }
 
-// Init
-switchAgent(0);
+function sendMessage() {
+  if(isLoading) return;
+  const inp = document.getElementById('user-input');
+  const msg = inp.value.trim();
+  if(!msg) return;
+  appendBubble('user', msg);
+  inp.value = ''; inp.style.height = 'auto';
+  isLoading = true;
+  callAPI(msg);
+}
+
+function sendQuick(msg) {
+  if(isLoading) return;
+  appendBubble('user', msg);
+  isLoading = true;
+  callAPI(msg);
+}
+
+function clearChat() {
+  histories[currentAgent] = [];
+  renderChat();
+}
+
+switchAgent('vendedor');
 </script>
 </body>
 </html>
